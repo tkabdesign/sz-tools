@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>春塵 盤點比對</title>
+<style>
+  :root{--bg:#faf6f0;--card:#fff;--ink:#4a3f35;--sub:#9a8b7c;--line:#ece3d8;--main:#b07a5a;--main2:#f3e4d7;--ok:#6f9a6c;--ok2:#e3efe0;--bad:#c0503a}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+  .wrap{max-width:560px;margin:0 auto;padding:14px 14px 90px}
+  h1{font-size:20px;margin:0 0 4px}
+  .meta{color:var(--sub);font-size:12px;margin-bottom:12px}
+  .box{background:var(--card);border-radius:18px;padding:18px 16px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+  .inrow{display:flex;align-items:center;border:2px solid var(--main);border-radius:14px;overflow:hidden;background:#fff}
+  .inrow span{font-size:30px;font-weight:800;color:var(--main);padding:0 4px 0 14px}
+  .inrow input{flex:1;min-width:0;border:0;outline:0;font-size:34px;font-weight:700;padding:12px 6px;letter-spacing:2px;color:var(--ink);background:none}
+  .add{display:block;width:100%;border:0;border-radius:14px;padding:16px;font-size:20px;font-weight:700;margin-top:12px;background:var(--main);color:#fff}
+  .fb{min-height:30px;margin-top:12px;text-align:center;font-size:18px;font-weight:600}
+  .fb.ok{color:var(--ok)} .fb.dup{color:var(--bad)}
+  .cnt{display:flex;justify-content:space-between;align-items:baseline;margin:18px 2px 8px;font-size:15px}
+  .cnt b{font-size:22px;color:var(--main)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 8px 7px 11px;font-size:16px;font-weight:600;display:flex;align-items:center;gap:6px}
+  .chip.new{border-color:var(--ok);background:var(--ok2)}
+  .chip.hl{border-color:var(--bad);background:#fbe3de}
+  .chip button{border:0;background:none;color:var(--sub);font-size:16px;padding:0 4px;cursor:pointer}
+  .go{display:block;width:100%;border:0;border-radius:14px;padding:17px;font-size:19px;font-weight:700;margin-top:20px;background:var(--ok);color:#fff}
+  .go:disabled{opacity:.5}
+  .ghost{display:block;width:100%;border:1px dashed #cdb9a5;background:none;color:var(--main);border-radius:12px;padding:12px;font-size:15px;margin-top:12px}
+  .hint{font-size:12px;color:var(--sub);text-align:center;margin-top:8px;line-height:1.6}
+  .sum{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 14px}
+  .sum div{background:var(--card);border-radius:12px;padding:10px 12px;font-size:14px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+  .sum b{font-size:22px;display:block}
+  .sec{background:var(--card);border-radius:14px;margin-bottom:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+  .sh{padding:13px 14px;display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none}
+  .sh b{flex:1;font-size:16px}
+  .sh i{font-style:normal;font-size:13px;color:var(--sub)}
+  .sh .n{font-weight:800;font-size:18px}
+  .sd{font-size:12px;color:var(--sub);padding:0 14px 8px;margin-top:-6px;line-height:1.5}
+  .row{display:flex;gap:10px;padding:10px 14px;border-top:1px solid var(--line);align-items:baseline}
+  .row .k{font-weight:800;font-size:16px;width:76px;flex:none}
+  .row .t{flex:1;font-size:15px;line-height:1.4}
+  .row .t small{display:block;color:var(--sub);font-size:12px}
+  .row a{color:var(--main);font-size:13px;white-space:nowrap}
+  .c-red .sh{background:#fbe3de} .c-red .n{color:var(--bad)}
+  .c-orange .sh{background:#fdecd8} .c-orange .n{color:#c27a2c}
+  .c-yellow .sh{background:#fbf4d2} .c-yellow .n{color:#a88a14}
+  .c-white .sh{background:#f1ede8}
+  .c-dup .sh{background:#efe4f5}
+  .c-ok .sh{background:var(--ok2)} .c-ok .n{color:var(--ok)}
+  .closed .row,.closed .sd{display:none}
+  .load{text-align:center;color:var(--sub);padding:50px 0;line-height:1.8}
+  .err{background:#fbe3de;color:var(--bad);border-radius:12px;padding:12px;font-size:14px;line-height:1.6;margin:10px 0}
+  .hist a{display:block;color:var(--main);padding:8px 2px;font-size:14px;border-bottom:1px solid var(--line);text-decoration:none}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#4a3f35;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;max-width:90%}
+  .toast.on{opacity:.95}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>📦 春塵 盤點比對</h1>
+  <div class="meta" id="meta">手上有的手鐲，一支一支打編號（只打數字）</div>
+  <div id="app"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+var NUMS = [], LAST = '', HL = '', RES = null, VIEW = 'input';
+var LS = 'szStockDraft';
+
+var HAS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
+// ---- 2026-12-14：放在 GitHub 時改用 fetch 連 Apps Script（不帶 Google 登入資料，多帳號也不會壞）----
+var API_URL = 'https://script.google.com/macros/s/AKfycbwlfNWIIR98dWzdpT0Bl3OQREoJpV-VFe_czSLQXspEJkSPg2-UeAAvUXhC9S8fsar3hw/exec';
+var REMOTE = !HAS_GAS && !/^(localhost|127\.0\.0\.1|)$/.test(location.hostname);
+function gas(m, p, ok, fail) {
+  if (HAS_GAS) { var r = google.script.run.withSuccessHandler(ok).withFailureHandler(fail); return r[m].apply(r, p); }
+  fetch(API_URL, { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ m: m, p: p }) })
+    .then(function (r) { return r.json(); })
+    .then(function (d) { if (d.ok) ok(d.v); else fail(new Error(d.e)); },
+          function () { fail(new Error('連線失敗，請檢查網路再試一次')); });
+}
+function call(fn, args, ok, fail) {
+  if (!HAS_GAS && !REMOTE) return setTimeout(function () {
+    try { ok(MOCK[fn].apply(null, args || [])); } catch (e) { (fail || function (x) { toast('❌ ' + x.message); })(e); }
+  }, fn === 'stockCompare' ? 1200 : 150);
+  var tok = '';
+  try { tok = localStorage.getItem(AUTH_LS) || ''; } catch (e) {}
+  if (!tok) return needLogin(function () { call(fn, args, ok, fail); });
+  gas('api', [tok, fn, args || []], ok, function (e) {
+    if (String(e && e.message).indexOf('SZ_AUTH_REQUIRED') >= 0) {
+      try { localStorage.removeItem(AUTH_LS); } catch (x) {}
+      return needLogin(function () { call(fn, args, ok, fail); });
+    }
+    (fail || function (e) { toast('❌ ' + e.message); })(e);
+  });
+}
+// ---- 密碼（2026-12-13）：和拍照清單共用同一張通行證 ----
+var AUTH_LS = 'szAuth', AUTH_WAIT = [];
+function needLogin(again) {
+  AUTH_WAIT.push(again);
+  if (document.getElementById('szlogin')) return;
+  var d = document.createElement('div');
+  d.id = 'szlogin';
+  d.setAttribute('style', 'position:fixed;inset:0;background:#faf6f0;z-index:99;display:flex;align-items:center;justify-content:center;padding:20px');
+  d.innerHTML = '<form style="width:100%;max-width:340px;text-align:center" onsubmit="doLogin();return false">' +
+    '<div style="font-size:40px">🔒</div><div style="font-size:20px;font-weight:700;margin:8px 0 18px">春塵 請輸入密碼</div>' +
+    '<input id="szpin" type="password" autocomplete="current-password" style="width:100%;font-size:22px;padding:12px;border:2px solid #b07a5a;border-radius:12px;text-align:center;box-sizing:border-box">' +
+    '<button id="szgo" style="width:100%;margin-top:12px;border:0;border-radius:12px;padding:15px;font-size:18px;font-weight:700;background:#b07a5a;color:#fff">登入</button>' +
+    '<div id="szmsg" style="margin-top:12px;color:#c0503a;font-size:14px;min-height:20px"></div>' +
+    '<div style="margin-top:6px;color:#9a8b7c;font-size:12px">這支手機登入一次，之後半年內都不用再輸入</div></form>';
+  document.body.appendChild(d);
+  setTimeout(function () { document.getElementById('szpin').focus(); }, 50);
+}
+function doLogin() {
+  var pin = document.getElementById('szpin').value, b = document.getElementById('szgo'), m = document.getElementById('szmsg');
+  if (!pin) return;
+  b.disabled = true; b.textContent = '確認中…'; m.textContent = '';
+  gas('login', [pin], function (tok) {
+    try { localStorage.setItem(AUTH_LS, tok); } catch (e) {}
+    var el = document.getElementById('szlogin'); if (el) el.remove();
+    var w = AUTH_WAIT; AUTH_WAIT = [];
+    w.forEach(function (f) { f(); });
+    if (VIEW === 'input') { var i = document.getElementById('num'); if (i) i.focus(); }
+  }, function (e) {
+    b.disabled = false; b.textContent = '登入'; m.textContent = e.message;
+    document.getElementById('szpin').select();
+  });
+}
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function toast(m) { var t = document.getElementById('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(function () { t.classList.remove('on'); }, 2200); }
+function norm(s) { var m = String(s).trim().match(/^(?:sz)?\s*0*(\d{1,6})$/i); return m ? m[1] : ''; }
+
+// ---- 草稿：手機本身先存，再同步到雲端（換手機/電腦也接得上）----
+function saveLocal() { try { localStorage.setItem(LS, JSON.stringify({ nums: NUMS, at: Date.now() })); } catch (e) {} }
+var syncT = null;
+function saveDraft() {
+  saveLocal();
+  clearTimeout(syncT);
+  syncT = setTimeout(function () { call('stockSaveDraft', [NUMS], function () {}, function () {}); }, 1500);
+}
+function boot() {
+  var local = null;
+  try { local = JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) {}
+  render();
+  call('stockLoadDraft', [], function (d) {
+    var a = local && local.nums ? local : { nums: [], at: 0 };
+    var use = (d.at || 0) > (a.at || 0) ? d : a;
+    NUMS = (use.nums || []).map(String);
+    if (NUMS.length) document.getElementById('meta').textContent = '接著上次的進度：已經打了 ' + NUMS.length + ' 支';
+    render();
+  }, function () {
+    NUMS = local && local.nums ? local.nums : [];
+    render();
+  });
+}
+
+// ---- 輸入畫面 ----
+function addNum() {
+  var inp = document.getElementById('num'), raw = inp.value, k = norm(raw), fb = document.getElementById('fb');
+  inp.value = ''; inp.focus();
+  if (!raw.trim()) return;
+  if (!k) { fb.className = 'fb dup'; fb.textContent = '「' + raw + '」不是編號，只打數字就好'; return; }
+  if (NUMS.indexOf(k) >= 0) {
+    HL = k; LAST = '';
+    renderChips();
+    fb.className = 'fb dup'; fb.textContent = '⚠️ SZ' + k + ' 剛剛打過了（沒有重複加）';
+    return;
+  }
+  NUMS.push(k); LAST = k; HL = '';
+  saveDraft();
+  fb.className = 'fb ok'; fb.textContent = '✓ SZ' + k + '　第 ' + NUMS.length + ' 支';
+  renderChips();
+}
+function delNum(k) {
+  NUMS = NUMS.filter(function (x) { return x !== k; });
+  saveDraft(); renderChips(); toast('已刪除 SZ' + k);
+}
+function clearAll() {
+  if (!NUMS.length) return;
+  if (!confirm('確定要清空全部 ' + NUMS.length + ' 支，重新盤點嗎？')) return;
+  NUMS = []; LAST = HL = ''; saveDraft(); render();
+}
+
+function render() {
+  var app = document.getElementById('app');
+  if (VIEW === 'loading') {
+    app.innerHTML = '<div class="load">⏳ 正在讀官網後台全部商品…<br>大概 20～60 秒，請不要關掉</div>';
+    return;
+  }
+  if (VIEW === 'result') { app.innerHTML = renderResult(); return; }
+  var h = '<div class="box">' +
+    '<div class="inrow"><span>SZ</span><input id="num" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="4970" ' +
+    'onkeydown="if(event.key===\'Enter\'){event.preventDefault();addNum()}"></div>' +
+    '<button class="add" onclick="addNum()">＋ 加入</button>' +
+    '<div class="fb" id="fb"></div></div>' +
+    '<div id="chips"></div>' +
+    '<button class="go" id="gobtn" onclick="compare()">✅ 打完了，開始比對</button>' +
+    '<div class="hint">打到一半關掉也沒關係，下次打開會接著繼續<br>打錯的話，點編號旁邊的 ✕ 刪掉</div>' +
+    '<button class="ghost" onclick="clearAll()">🗑 全部清空，重新盤點</button>' +
+    '<div id="hist" class="hist"></div>';
+  app.innerHTML = h;
+  renderChips();
+  var inp = document.getElementById('num'); if (inp) inp.focus();
+  loadHistory();
+}
+function renderChips() {
+  var el = document.getElementById('chips'); if (!el) return;
+  var h = '<div class="cnt"><span>已經打了 <b>' + NUMS.length + '</b> 支</span><span style="font-size:12px;color:var(--sub)">新的在前面</span></div><div class="chips">';
+  NUMS.slice().reverse().forEach(function (k) {
+    h += '<div class="chip' + (k === LAST ? ' new' : '') + (k === HL ? ' hl' : '') + '">SZ' + esc(k) +
+         '<button onclick="delNum(\'' + k + '\')" aria-label="刪除">✕</button></div>';
+  });
+  el.innerHTML = h + '</div>';
+  var g = document.getElementById('gobtn'); if (g) g.disabled = !NUMS.length;
+}
+function loadHistory() {
+  call('stockHistory', [], function (list) {
+    var el = document.getElementById('hist'); if (!el || !list || !list.length) return;
+    el.innerHTML = '<div class="cnt" style="margin-top:26px"><span>📁 以前的盤點紀錄</span></div>' +
+      list.map(function (f) { return '<a href="' + esc(f.url) + '" target="_blank">📄 ' + esc(f.name) + '</a>'; }).join('');
+  }, function () {});
+}
+
+// ---- 比對 ----
+function compare() {
+  if (!NUMS.length) return;
+  clearTimeout(syncT); call('stockSaveDraft', [NUMS], function () {}, function () {});
+  VIEW = 'loading'; render();
+  call('stockCompare', [NUMS], function (r) { RES = r; VIEW = 'result'; render(); window.scrollTo(0, 0); },
+    function (e) {
+      VIEW = 'input'; render();
+      document.getElementById('fb').className = 'fb dup';
+      document.getElementById('fb').textContent = '❌ ' + e.message;
+    });
+}
+
+var SECS = [
+  ['red', '🔴 應該下架卻沒下', '官網還在賣，但你手上沒有 → 可能已經賣掉了，要去後台下架或把庫存改成 0', true],
+  ['orange', '🟠 應該上架卻沒上', '你手上有，官網也有這個商品，但客人買不到（隱藏中或顯示售完）→ 去後台打開', true],
+  ['yellow', '🟡 拍好了，還沒上官網', '已拍照（或上架檔已做好），官網還沒有這個商品 → 匯入上架', true],
+  ['white', '⚪ 沒拍也沒上架', '官網沒有、拍照清單也沒打勾 → 先拍照', true],
+  ['dup', '⚠️ 官網編號重複', '同一個編號在官網有兩個以上的商品，檢查一下有沒有重複上架', true],
+  ['ok', '✅ 正常', '手上有、官網上架中也買得到', false]
+];
+function renderResult() {
+  var r = RES.result, h = '';
+  h += '<div class="meta">比對時間 ' + esc(RES.at) + '　花了 ' + RES.secs + ' 秒<br>手上 ' + RES.typed + ' 支　官網後台 ' + RES.esCount + ' 個商品（SZ 編號 ' + RES.esSz + ' 個）</div>';
+  var bad = r.red.length + r.orange.length + r.yellow.length + r.white.length;
+  h += bad ? '' : '<div class="box" style="text-align:center;font-size:18px;margin-bottom:12px">🎉 全部都對得上！</div>';
+  SECS.forEach(function (s) {
+    var list = r[s[0]] || [];
+    if (!list.length && s[0] === 'dup') return;
+    var closed = !s[3] || !list.length;
+    h += '<div class="sec c-' + s[0] + (closed ? ' closed' : '') + '"><div class="sh" onclick="this.parentNode.classList.toggle(\'closed\')">' +
+         '<b>' + s[1] + '</b><span class="n">' + list.length + '</span><i>▾</i></div><div class="sd">' + s[2] + '</div>';
+    list.forEach(function (x) {
+      h += '<div class="row"><div class="k">SZ' + esc(x.k) + '</div><div class="t">' + esc(x.name || '（沒有品名）') +
+           (x.size ? '　#' + esc(x.size) : '') + (x.note ? '<small>' + esc(x.note) + '</small>' : '') + '</div>' +
+           (x.url ? '<a href="' + esc(x.url) + '" target="_blank">官網 ›</a>' : '') + '</div>';
+    });
+    h += '</div>';
+  });
+  h += '<button class="go" id="savebtn" onclick="saveResult()">💾 存成盤點紀錄</button>' +
+       '<div class="hint" id="savehint">存好之後輸入的編號會清空，下次從頭開始</div>' +
+       '<button class="ghost" onclick="VIEW=\'input\';render()">⬅ 回去繼續打編號</button>' +
+       '<button class="ghost" onclick="compare()">↻ 重新比對一次</button>';
+  return h;
+}
+function saveResult() {
+  var b = document.getElementById('savebtn'); b.disabled = true; b.textContent = '存檔中…';
+  call('stockSaveResult', [RES], function (f) {
+    NUMS = []; LAST = HL = ''; saveLocal();
+    b.textContent = '✅ 已存好';
+    document.getElementById('savehint').innerHTML = '📄 <a href="' + esc(f.url) + '" target="_blank">' + esc(f.name) + '</a>（在雲端硬碟「春塵盤點紀錄」資料夾）';
+  }, function (e) { b.disabled = false; b.textContent = '💾 存成盤點紀錄'; toast('❌ ' + e.message); });
+}
+
+// ---- 本機預覽用的假資料 ----
+var MOCK = {
+  stockLoadDraft: function () { return { nums: ['4970', '4971', '5002'], at: 1 }; },
+  stockSaveDraft: function () { return true; },
+  stockHistory: function () { return [{ name: '盤點結果 20261201 2130', url: '#' }]; },
+  stockSaveResult: function () { return { url: '#', name: '盤點結果 20261213 2200' }; },
+  stockCompare: function (nums) {
+    return { typed: nums.length, esCount: 812, esSz: 790, at: '2026/12/13 22:00', secs: 18.4, result: {
+      red: [{ k: '4890', name: '海藍寶', size: '57.5', note: '官網上架中、庫存 1，但手上沒有', url: '#' }],
+      orange: [{ k: '4971', name: '紫螢石', size: '60.1', note: '隱藏中' }],
+      yellow: [{ k: '5002', name: '草莓晶', size: 58, note: '已拍照' }],
+      white: [{ k: '5010', name: '龍血石', size: 61, note: '新品檔 20261210' }],
+      dup: [], ok: [{ k: '4970', name: '龍血石', size: '66.3', note: '', url: '#' }] } };
+  }
+};
+boot();
+</script>
+</body>
+</html>

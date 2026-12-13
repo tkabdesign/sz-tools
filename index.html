@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>春塵 拍照清單</title>
+<style>
+  :root{--bg:#faf6f0;--card:#fff;--ink:#4a3f35;--sub:#9a8b7c;--line:#ece3d8;--main:#b07a5a;--main2:#f3e4d7;--ok:#6f9a6c;--ok2:#e3efe0}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+  .wrap{max-width:560px;margin:0 auto;padding:14px 14px 90px}
+  header{display:flex;align-items:center;gap:10px}
+  h1{font-size:20px;margin:0;flex:1}
+  .ref{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:7px 11px;font-size:14px;color:var(--ink)}
+  .meta{color:var(--sub);font-size:12px;margin:4px 0 10px}
+  .bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--ok);transition:width .3s}
+  .prog{display:flex;justify-content:space-between;font-size:14px;margin:12px 0 6px}
+  .tabs{display:flex;background:var(--main2);border-radius:12px;padding:4px;margin:14px 0}
+  .tabs button{flex:1;border:0;background:none;padding:10px;font-size:15px;border-radius:9px;color:var(--ink)}
+  .tabs button.on{background:var(--card);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .file{background:var(--card);border-radius:14px;margin-bottom:14px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+  .fh{display:flex;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line);gap:8px}
+  .fh b{flex:1;font-size:15px}
+  .fh span{font-size:13px;color:var(--sub)}
+  .fh .new{background:var(--main);color:#fff;border-radius:6px;padding:1px 6px;font-size:11px}
+  .row{display:flex;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line);gap:12px;cursor:pointer;user-select:none}
+  .row:last-child{border-bottom:0}
+  .ck{width:28px;height:28px;border-radius:8px;border:2px solid #d4c5b5;flex:none;display:flex;align-items:center;justify-content:center;font-size:17px;color:#fff}
+  .row.done .ck{background:var(--ok);border-color:var(--ok)}
+  .row.done .t{text-decoration:line-through;color:var(--sub)}
+  .no{width:30px;color:var(--sub);font-size:13px;text-align:right;flex:none}
+  .t{flex:1;font-size:16px;line-height:1.35}
+  .t small{display:block;font-size:13px;color:var(--sub)}
+  .sz{font-weight:700;font-size:17px}
+  .allok{padding:12px 14px;color:var(--ok);font-size:14px}
+  .one{background:var(--card);border-radius:18px;padding:22px 18px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+  .one .pos{color:var(--sub);font-size:14px}
+  .one .file2{color:var(--sub);font-size:13px;margin-top:2px}
+  .one .nm{font-size:30px;font-weight:700;margin:18px 0 4px}
+  .one .big{font-size:56px;font-weight:800;color:var(--main);letter-spacing:1px}
+  .one .sku{font-size:22px;margin-top:6px;font-weight:600}
+  .one .pr{font-size:18px;color:var(--sub);margin-top:4px}
+  .one .st{margin-top:14px;font-size:15px;color:var(--ok);min-height:22px}
+  .go{display:block;width:100%;border:0;border-radius:14px;padding:18px;font-size:20px;font-weight:700;margin-top:16px;background:var(--main);color:#fff}
+  .go.undo{background:var(--line);color:var(--ink);font-size:16px;font-weight:500;padding:13px}
+  .nav{display:flex;gap:10px;margin-top:10px}
+  .nav button{flex:1;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:13px;font-size:16px;color:var(--ink)}
+  .nav button:disabled{opacity:.35}
+  .party{font-size:22px;padding:30px 0}
+  .tidy{margin-top:26px;background:none;border:1px dashed #cdb9a5;color:var(--main);width:100%;border-radius:12px;padding:13px;font-size:15px}
+  .hint{font-size:12px;color:var(--sub);text-align:center;margin-top:6px;line-height:1.5}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#4a3f35;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;max-width:90%}
+  .toast.on{opacity:.95}
+  .load{text-align:center;color:var(--sub);padding:60px 0}
+  .empty{text-align:center;padding:50px 10px;color:var(--sub)}
+  .modal{position:fixed;inset:0;background:rgba(60,45,35,.45);display:none;align-items:flex-end;justify-content:center;z-index:9}
+  .modal.on{display:flex}
+  .mbox{background:var(--bg);width:100%;max-width:560px;max-height:90vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 16px 24px}
+  .mbox h3{margin:0 0 12px;font-size:18px}
+  .mbox .sec{background:var(--card);border-radius:12px;padding:12px;font-size:14px;line-height:1.7;margin-bottom:10px}
+  .mbox .warn{background:#fdf1e3;border:1px solid #f0cfa6;border-radius:12px;padding:12px;font-size:14px;line-height:1.6;margin-bottom:10px;color:#8a5a2b}
+  .mbox label{display:block;font-size:14px;margin:6px 0}
+  .mbox input{width:100%;font-size:20px;padding:10px;border:1px solid var(--line);border-radius:10px;letter-spacing:1px}
+  .mbox .go{margin-top:12px}
+  .mbox .go:disabled{opacity:.6}
+  .mbox .res a{color:var(--main);font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1>📷 春塵 拍照清單</h1><button class="ref" onclick="load()">↻ 重新整理</button></header>
+  <div class="meta" id="meta">讀取中…</div>
+  <div id="app"><div class="load">正在讀新品檔，約 5～10 秒…</div></div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal" onclick="if(event.target===this&&!document.querySelector('#bgo[disabled]'))closeModal()"><div class="mbox" id="mbox"></div></div>
+
+<script>
+var FILES = [], SHOT = {}, FLAT = [], MODE = 'one', CUR = 0, TODAY = '';
+
+// ---- 與後端溝通（本機預覽時用假資料）----
+var HAS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
+// ---- 密碼（2026-12-13）：每個動作都經過後端 api()，沒登入就先跳出輸入密碼 ----
+var AUTH_LS = 'szAuth', AUTH_WAIT = [];
+// ---- 2026-12-14：放在 GitHub 時改用 fetch 連 Apps Script（不帶 Google 登入資料，多帳號也不會壞）----
+var API_URL = 'https://script.google.com/macros/s/AKfycbwlfNWIIR98dWzdpT0Bl3OQREoJpV-VFe_czSLQXspEJkSPg2-UeAAvUXhC9S8fsar3hw/exec';
+var REMOTE = !HAS_GAS && !/^(localhost|127\.0\.0\.1|)$/.test(location.hostname);
+function gas(m, p, ok, fail) {
+  if (HAS_GAS) { var r = google.script.run.withSuccessHandler(ok).withFailureHandler(fail); return r[m].apply(r, p); }
+  fetch(API_URL, { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ m: m, p: p }) })
+    .then(function (r) { return r.json(); })
+    .then(function (d) { if (d.ok) ok(d.v); else fail(new Error(d.e)); },
+          function () { fail(new Error('連線失敗，請檢查網路再試一次')); });
+}
+function call(fn, args, ok, fail) {
+  if (!HAS_GAS && !REMOTE) return setTimeout(function () { ok(MOCK[fn].apply(null, args || [])); }, 200);
+  var tok = '';
+  try { tok = localStorage.getItem(AUTH_LS) || ''; } catch (e) {}
+  if (!tok) return needLogin(function () { call(fn, args, ok, fail); });
+  gas('api', [tok, fn, args || []], ok, function (e) {
+    if (String(e && e.message).indexOf('SZ_AUTH_REQUIRED') >= 0) {
+      try { localStorage.removeItem(AUTH_LS); } catch (x) {}
+      return needLogin(function () { call(fn, args, ok, fail); });
+    }
+    (fail || function (e) { toast('❌ ' + e.message); })(e);
+  });
+}
+function needLogin(again) {
+  AUTH_WAIT.push(again);
+  if (document.getElementById('szlogin')) return;
+  var d = document.createElement('div');
+  d.id = 'szlogin';
+  d.setAttribute('style', 'position:fixed;inset:0;background:#faf6f0;z-index:99;display:flex;align-items:center;justify-content:center;padding:20px');
+  d.innerHTML = '<form style="width:100%;max-width:340px;text-align:center" onsubmit="doLogin();return false">' +
+    '<div style="font-size:40px">🔒</div><div style="font-size:20px;font-weight:700;margin:8px 0 18px">春塵 請輸入密碼</div>' +
+    '<input id="szpin" type="password" autocomplete="current-password" style="width:100%;font-size:22px;padding:12px;border:2px solid #b07a5a;border-radius:12px;text-align:center;box-sizing:border-box">' +
+    '<button id="szgo" style="width:100%;margin-top:12px;border:0;border-radius:12px;padding:15px;font-size:18px;font-weight:700;background:#b07a5a;color:#fff">登入</button>' +
+    '<div id="szmsg" style="margin-top:12px;color:#c0503a;font-size:14px;min-height:20px"></div>' +
+    '<div style="margin-top:6px;color:#9a8b7c;font-size:12px">這支手機登入一次，之後半年內都不用再輸入</div></form>';
+  document.body.appendChild(d);
+  setTimeout(function () { document.getElementById('szpin').focus(); }, 50);
+}
+function doLogin() {
+  var pin = document.getElementById('szpin').value, b = document.getElementById('szgo'), m = document.getElementById('szmsg');
+  if (!pin) return;
+  b.disabled = true; b.textContent = '確認中…'; m.textContent = '';
+  gas('login', [pin], function (tok) {
+    try { localStorage.setItem(AUTH_LS, tok); } catch (e) {}
+    var el = document.getElementById('szlogin'); if (el) el.remove();
+    var w = AUTH_WAIT; AUTH_WAIT = [];
+    w.forEach(function (f) { f(); });
+  }, function (e) {
+    b.disabled = false; b.textContent = '登入'; m.textContent = e.message;
+    document.getElementById('szpin').select();
+  });
+}
+
+function load() {
+  document.getElementById('meta').textContent = '讀取中…';
+  call('getData', [], function (d) {
+    FILES = d.files; SHOT = d.shot || {}; TODAY = d.today || '';
+    FLAT = [];
+    FILES.forEach(function (f, fi) { f.items.forEach(function (it) { it.fi = fi; it.n = FLAT.length + 1; FLAT.push(it); }); });
+    document.getElementById('meta').textContent = '更新時間 ' + d.at + '　直播賣掉（沒編號）的已自動略過';
+    CUR = firstTodo(0);
+    render();
+  });
+}
+
+function isShot(it) { return !!SHOT[it.sku]; }
+function firstTodo(from) {
+  for (var i = from; i < FLAT.length; i++) if (!isShot(FLAT[i])) return i;
+  for (i = 0; i < from; i++) if (!isShot(FLAT[i])) return i;
+  return -1;
+}
+function fmtSize(s) { return '#' + (Math.round(s * 10) / 10); }
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function dateLabel(d) { return d.slice(0, 4) + '/' + d.slice(4, 6) + '/' + d.slice(6); }
+
+function toggle(sku, on) {
+  if (on) SHOT[sku] = Date.now(); else delete SHOT[sku];
+  render();
+  call('setShot', [sku, on], function () {}, function (e) {
+    if (on) delete SHOT[sku]; else SHOT[sku] = 1;
+    render(); toast('沒存到，請再按一次（' + e.message + '）');
+  });
+}
+
+function render() {
+  var app = document.getElementById('app');
+  if (!FLAT.length) { app.innerHTML = '<div class="empty">🎉 外面的新品檔都沒有要拍的手鐲了</div>'; return; }
+  var done = FLAT.filter(isShot).length, h = '';
+  h += '<div class="prog"><span>已拍 <b>' + done + '</b> / ' + FLAT.length + ' 支</span><span>還要拍 <b>' + (FLAT.length - done) + '</b> 支</span></div>';
+  h += '<div class="bar"><i style="width:' + (done / FLAT.length * 100) + '%"></i></div>';
+  h += '<div class="tabs"><button class="' + (MODE === 'one' ? 'on' : '') + '" onclick="setMode(\'one\')">👉 一條一條</button>' +
+       '<button class="' + (MODE === 'list' ? 'on' : '') + '" onclick="setMode(\'list\')">📋 全部清單</button></div>';
+  h += MODE === 'one' ? renderOne() : renderList();
+  h += '<button class="tidy" onclick="openBuild()">📦 產生上架檔＋整理資料夾</button>';
+  h += '<div class="hint">順序和新品檔一樣，照這個順序拍，照片編號才對得上</div>';
+  app.innerHTML = h;
+}
+
+function renderOne() {
+  if (CUR < 0) CUR = 0;
+  var it = FLAT[CUR], f = FILES[it.fi], shot = isShot(it), h = '<div class="one">';
+  if (firstTodo(0) < 0) h += '<div class="party">🎉 全部拍完了！</div>';
+  h += '<div class="pos">第 ' + it.n + ' / ' + FLAT.length + ' 支</div>';
+  h += '<div class="file2">' + esc(f.name.replace(/\.xlsx$/i, '')) + '</div>';
+  h += '<div class="nm">' + esc(it.name) + '</div>';
+  h += '<div class="big">' + fmtSize(it.size) + '</div>';
+  h += '<div class="sku">' + esc(it.sku) + '</div>';
+  h += '<div class="pr">' + (it.price ? '$' + it.price : '') + '</div>';
+  h += '<div class="st">' + (shot ? '✓ 這支已經拍好了' : '') + '</div>';
+  h += shot ? '<button class="go undo" onclick="toggle(\'' + it.sku + '\', false)">取消「已拍」</button>'
+            : '<button class="go" onclick="shotNext()">✓ 拍好了，下一條</button>';
+  h += '<div class="nav"><button onclick="move(-1)"' + (CUR === 0 ? ' disabled' : '') + '>← 上一條</button>' +
+       '<button onclick="move(1)"' + (CUR === FLAT.length - 1 ? ' disabled' : '') + '>下一條 →</button></div>';
+  return h + '</div>';
+}
+
+function renderList() {
+  var h = '', last = FILES.length - 1;
+  FILES.forEach(function (f, fi) {
+    var its = f.items, d = its.filter(isShot).length;
+    h += '<div class="file"><div class="fh"><b>' + esc(f.name.replace(/\.xlsx$/i, '')) + '</b>' +
+         (fi === last && FILES.length > 1 ? '<span class="new">最新</span>' : '') +
+         '<span>' + d + ' / ' + its.length + '</span></div>';
+    if (!its.length) h += '<div class="allok">這個檔都賣光了，沒有要拍的</div>';
+    its.forEach(function (it) {
+      var s = isShot(it);
+      h += '<div class="row' + (s ? ' done' : '') + '" onclick="toggle(\'' + it.sku + '\',' + !s + ')">' +
+           '<div class="no">' + it.n + '</div><div class="ck">' + (s ? '✓' : '') + '</div>' +
+           '<div class="t">' + esc(it.name) + '　<span class="sz">' + fmtSize(it.size) + '</span>' +
+           '<small>' + esc(it.sku) + (it.price ? '　$' + it.price : '') + '</small></div></div>';
+    });
+    h += '</div>';
+  });
+  return h;
+}
+
+function setMode(m) { MODE = m; if (m === 'one') { var t = firstTodo(0); if (t >= 0) CUR = t; } render(); window.scrollTo(0, 0); }
+function move(d) { CUR = Math.max(0, Math.min(FLAT.length - 1, CUR + d)); render(); }
+function shotNext() {
+  var it = FLAT[CUR];
+  toggle(it.sku, true);
+  var nx = firstTodo(CUR + 1);
+  if (nx >= 0) CUR = nx;
+  render();
+}
+
+// ---- 產生上架檔＋整理資料夾 ----
+function openBuild() {
+  var left = FLAT.filter(function (it) { return !isShot(it); });
+  var use = FILES.filter(function (f) { return f.items.length; });
+  var keep = FILES[FILES.length - 1], go = FILES.slice(0, -1);
+  var h = '<h3>📦 產生上架檔＋整理資料夾</h3>';
+  h += '<div class="sec"><b>這次上架 ' + FLAT.length + ' 支</b>（照片編號 主圖 1～' + FLAT.length + '，第二張 ' + (FLAT.length + 1) + '～' + (FLAT.length * 2) + '）<br>' +
+       use.map(function (f) { return '・' + esc(f.name.replace(/\.xlsx$/i, '')) + '　' + f.items.length + ' 支'; }).join('<br>') + '</div>';
+  if (left.length) {
+    h += '<div class="warn">⚠️ 還有 <b>' + left.length + '</b> 支沒打勾「已拍」：' +
+         left.slice(0, 8).map(function (it) { return it.n + '. ' + esc(it.name) + ' ' + fmtSize(it.size); }).join('、') +
+         (left.length > 8 ? '…' : '') + '<br>照片編號是照順序排的，少拍一支後面會全部錯位，確定都拍好了再按。</div>';
+  }
+  h += '<div class="sec">📁 ' + (go.length ? '做完後搬進「處理好的資料」：' + go.map(function (f) { return esc(f.name); }).join('、') : '外面只有一個新品檔，不用搬') +
+       '<br>留在外面：' + esc(keep.name) + '</div>';
+  h += '<label>圖片上傳日期（照片檔名前面的日期）</label><input id="imgd" maxlength="8" inputmode="numeric" value="' + TODAY + '">';
+  h += '<button class="go" id="bgo" onclick="doBuild()">' + (left.length ? '還是要繼續，開始產生' : '▶ 開始產生') + '</button>';
+  h += '<button class="go undo" onclick="closeModal()">取消</button>';
+  showModal(h);
+}
+function doBuild() {
+  var d = document.getElementById('imgd').value.trim();
+  if (!/^\d{8}$/.test(d)) { toast('日期請輸入 8 位數字，例如 20261208'); return; }
+  var b = document.getElementById('bgo'); b.disabled = true; b.textContent = '產生中，約 20～60 秒，請不要關掉…';
+  call('buildAndTidy', [d], function (msg) {
+    showModal('<h3>完成</h3><div class="sec res">' + msg + '</div><button class="go" onclick="closeModal();load()">好</button>');
+  }, function (e) {
+    b.disabled = false; b.textContent = '再試一次';
+    toast('❌ ' + e.message);
+  });
+}
+function showModal(h) { document.getElementById('mbox').innerHTML = h; document.getElementById('modal').classList.add('on'); }
+function closeModal() { document.getElementById('modal').classList.remove('on'); }
+
+var tt;
+function toast(s) { var t = document.getElementById('toast'); t.textContent = s; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(function () { t.classList.remove('on'); }, 2600); }
+
+// ---- 本機預覽用的假資料（放到 Apps Script 後不會用到）----
+var MOCK = {
+  _shot: {},
+  getData: function () {
+    var a = [['SZ4971', 52.5, 4280], ['SZ4972', 53.7, 4280], ['SZ4973', 54.6, 4280], ['SZ4974', 54.7, 4280], ['SZ4975', 55.7, 4380], ['SZ4977', 55.7, 3480, '海藍寶▴']];
+    var b = [['SZ4987', 54.7, 2180], ['SZ4989', 56.8, 1880], ['SZ4990', 57.2, 1280]];
+    function mk(list, nm) { return list.map(function (r) { return { sku: r[0], size: r[1], price: r[2], name: r[3] || nm }; }); }
+    return { at: '12/8 15:00', today: '20261208', shot: MOCK._shot, files: [
+      { name: '20261204 新品.xlsx', date: '20261204', items: mk(a, '海藍寶') },
+      { name: '20261206 新品.xlsx', date: '20261206', items: mk(b, '紫螢石') }] };
+  },
+  setShot: function (s, on) { if (on) MOCK._shot[s] = 1; else delete MOCK._shot[s]; return true; },
+  buildAndTidy: function (d) { return '✅ 上架檔做好了！共 <b>9</b> 支<br>📄 <a href="#">上傳官網前置準備 20261204 ~20261206</a><br><br>📁 已搬進「處理好的資料」：20261204 新品.xlsx<br>留在外面：20261206 新品.xlsx'; }
+};
+
+load();
+</script>
+</body>
+</html>
