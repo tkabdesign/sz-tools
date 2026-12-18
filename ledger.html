@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F7F4EF">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="成本帳本">
+<title>成本帳本｜春塵 × 繞繞桑</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500&family=Noto+Sans+TC:wght@400;500&display=swap">
+<style>
+:root{
+  --paper:#F7F4EF; --sheet:#FFFFFF; --ink:#1F1B17; --ink2:#5C554E; --mute:#8A8178; --faint:#A39A90;
+  --line:#E6E0D7; --line2:#EFEAE2;
+  --b0:#6E6259; --b1:#C98B83; --b2:#B5AE9F;
+  --serif:'Noto Serif TC','Songti TC',serif; --sans:'Noto Sans TC','PingFang TC',system-ui,sans-serif;
+  --sb:env(safe-area-inset-bottom,0px); --st:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,select,textarea{font:inherit;color:inherit}
+.sf{font-family:var(--serif)} .tn{font-variant-numeric:tabular-nums;font-feature-settings:'tnum'}
+.lb{font-size:11px;letter-spacing:.16em;color:var(--mute)}
+.wrap{max-width:480px;margin:0 auto;min-height:100vh;position:relative}
+.dot{width:6px;height:6px;border-radius:50%;display:inline-block;flex-shrink:0}
+svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}
+
+/* login */
+#login{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:0 40px calc(80px + var(--sb))}
+#login .marks{display:flex;align-items:center;gap:18px;margin-bottom:40px}
+#login .marks i{width:1px;height:28px;background:var(--line)}
+#login h1{font-family:var(--serif);font-weight:400;font-size:30px;letter-spacing:.04em}
+#login p{color:var(--mute);font-size:13px;margin:6px 0 36px}
+.pin{width:100%;border:0;border-bottom:1px solid var(--ink);background:transparent;padding:10px 0;font-size:22px;letter-spacing:.5em;outline:none;font-family:var(--serif)}
+.btn{display:block;width:100%;background:var(--ink);color:var(--paper);height:50px;border-radius:999px;font-size:15px;letter-spacing:.2em;margin-top:28px}
+.btn[disabled]{opacity:.5}
+.err{color:#9E3B32;font-size:13px;min-height:20px;margin-top:10px}
+
+/* top */
+header{padding:calc(18px + var(--st)) 26px 0;display:flex;justify-content:space-between;align-items:center}
+.mnav{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--ink2)}
+.mnav button{width:32px;height:32px;display:flex;align-items:center;justify-content:center;color:var(--mute)}
+.mnav button[disabled]{opacity:.25}
+.hero{padding:26px 26px 0}
+.total{display:flex;align-items:baseline;gap:6px;margin-top:4px}
+.total b{font-family:var(--serif);font-weight:400;font-size:48px;line-height:1.1;letter-spacing:-.01em}
+.sub{font-size:11px;color:var(--faint);margin-top:8px;display:flex;justify-content:space-between;align-items:center}
+.sync{display:inline-flex;align-items:center;gap:5px;color:var(--mute);font-size:11px}
+.sync.on svg{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bar{display:flex;height:3px;margin:24px 0 4px;gap:2px}
+.brow{display:flex;align-items:center;width:100%;padding:13px 0;text-align:left;border-top:1px solid var(--line2);transition:opacity .2s}
+.brow:first-child{border-top:0}
+.brow .mk{width:82px;display:flex;align-items:center;height:26px}
+.brow .pc{font-size:12px;color:var(--mute);flex:1;margin-left:8px}
+.brow .am{font-size:16px}
+.brands.f .brow{opacity:.35} .brands.f .brow.sel{opacity:1}
+.cats{display:grid;grid-template-columns:repeat(4,1fr);padding:16px 0 22px;border-top:1px solid var(--line);margin-top:2px}
+.cats div+div{border-left:1px solid var(--line);padding-left:12px}
+.cats span{font-size:11px;color:var(--mute);letter-spacing:.08em}
+.cats b{display:block;font-weight:400;font-size:14px;margin-top:2px}
+
+/* list */
+.sheet{background:var(--sheet);border-radius:28px 28px 0 0;padding:22px 26px calc(110px + var(--sb));min-height:50vh;border-top:1px solid var(--line2)}
+.shead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.shead h2{font-family:var(--serif);font-weight:400;font-size:18px}
+.chipf{font-size:12px;color:var(--mute);display:inline-flex;align-items:center;gap:6px}
+.tx{display:flex;width:100%;text-align:left;padding:15px 0;border-top:1px solid var(--line2)}
+.tx:active{background:#FBF9F6}
+.tx .d{width:46px;flex-shrink:0}
+.tx .d b{display:block;font-family:var(--serif);font-weight:400;font-size:21px;line-height:1}
+.tx .d span{display:block;font-size:10px;color:var(--faint);margin-top:4px;letter-spacing:.1em}
+.tx .m{flex:1;min-width:0}
+.tx .m b{display:block;font-weight:400;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx .m span{display:block;font-size:11px;color:var(--faint);margin-top:2px}
+.tx .r{text-align:right;padding-left:10px}
+.tx .r b{display:block;font-weight:400;font-size:16px}
+.tx .r span{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--mute);margin-top:3px}
+.empty{color:var(--faint);font-size:13px;text-align:center;padding:48px 0}
+.foot{font-size:11px;color:var(--faint);text-align:center;margin-top:28px}
+.foot a{color:var(--mute)}
+
+.fab{position:fixed;right:max(22px,calc(50vw - 218px));bottom:calc(26px + var(--sb));width:56px;height:56px;border-radius:50%;background:var(--ink);color:var(--paper);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(31,27,23,.18);z-index:5}
+.fab svg{width:22px;height:22px}
+
+/* bottom sheet */
+.scrim{position:fixed;inset:0;background:rgba(31,27,23,.28);opacity:0;pointer-events:none;transition:opacity .25s;z-index:10}
+.scrim.on{opacity:1;pointer-events:auto}
+.bs{position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;background:var(--sheet);border-radius:24px 24px 0 0;padding:10px 26px calc(26px + var(--sb));transform:translateY(105%);transition:transform .3s cubic-bezier(.2,.8,.2,1);z-index:11;max-height:88vh;overflow:auto}
+.bs.on{transform:none}
+.grab{width:36px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 18px}
+.bs h3{font-family:var(--serif);font-weight:400;font-size:19px}
+.bs .meta{font-size:12px;color:var(--mute);margin-top:4px}
+.bs .meta.tn{line-height:1.8}
+.fl{font-size:11px;color:var(--mute);letter-spacing:.12em;margin:22px 0 8px}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;height:38px;border-radius:9px;font-size:14px;color:var(--ink2);display:flex;align-items:center;justify-content:center;gap:6px}
+.seg button.on{background:var(--ink);color:var(--paper)}
+.fld{width:100%;border:0;border-bottom:1px solid var(--line);padding:8px 0;outline:none;background:transparent;font-size:16px;border-radius:0}
+.fld:focus{border-color:var(--ink)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.del{display:block;margin:22px auto 0;color:#9E3B32;font-size:13px}
+.toast{position:fixed;left:50%;bottom:calc(100px + var(--sb));transform:translate(-50%,20px);background:var(--ink);color:var(--paper);font-size:13px;padding:10px 18px;border-radius:999px;opacity:0;transition:all .25s;z-index:20;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.skel{color:transparent!important;background:linear-gradient(90deg,#EFEAE2 25%,#F5F1EA 50%,#EFEAE2 75%);background-size:200% 100%;animation:sk 1.2s infinite;border-radius:6px}
+@keyframes sk{to{background-position:-200% 0}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section id="login" hidden>
+  <div class="marks"><img class="logoS" alt="春塵" style="height:30px"><i></i><img class="logoR" alt="繞繞桑" style="height:34px"></div>
+  <div class="lb">COST LEDGER</div>
+  <h1>成本帳本</h1>
+  <p>春塵 × 繞繞桑 的叫貨與營運成本</p>
+  <input id="pin" class="pin tn" type="password" inputmode="numeric" autocomplete="current-password" placeholder="密碼" aria-label="密碼">
+  <div class="err" id="lerr"></div>
+  <button class="btn" id="lbtn">進入</button>
+</section>
+
+<section id="app" hidden>
+  <header>
+    <span class="lb">COST LEDGER</span>
+    <div class="mnav tn">
+      <button id="prev" aria-label="上個月"><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <span id="ym">—</span>
+      <button id="next" aria-label="下個月"><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+    </div>
+  </header>
+
+  <div class="hero">
+    <div style="font-size:13px;color:var(--mute)">本月成本</div>
+    <div class="total"><span class="sf" style="font-size:15px;color:var(--mute)">NT$</span><b class="tn" id="tot">—</b></div>
+    <div class="sub"><span>外幣以刷卡當日匯率估算・含海外手續費</span>
+      <button class="sync" id="sync" aria-label="立即同步"><svg class="i" viewBox="0 0 24 24" style="width:13px;height:13px"><path d="M20 11a8 8 0 0 0-14.9-3M4 5v3h3M4 13a8 8 0 0 0 14.9 3M20 19v-3h-3"/></svg><span id="synct">同步</span></button></div>
+    <div class="bar" id="bar"></div>
+    <div class="brands" id="brands"></div>
+    <div class="cats" id="cats"></div>
+  </div>
+
+  <div class="sheet">
+    <div class="shead"><h2>明細</h2><button class="chipf" id="filt" hidden></button></div>
+    <div id="list"></div>
+    <div class="foot" id="foot"></div>
+  </div>
+
+  <button class="fab" id="add" aria-label="手動新增一筆"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+</section>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<div class="bs" id="bs" role="dialog" aria-modal="true"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== 設定：部署好 Apps Script 之後把網址填在這裡 ===== */
+var API_URL = 'https://script.google.com/macros/s/AKfycbzf2Sams2UF8tIonbqRA7RwltA1OJxwg5EpM-_7AV-4JLBiMkn1BPOby_zPWnVamzlV/exec';
+
+var LOGO_S = 'data:image/png;base64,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';
+var LOGO_R = 'data:image/png;base64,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';
+
+var BR = {
+  '春塵': { c: '#6E6259', mk: function (h) { return '<img src="' + LOGO_S + '" alt="春塵" style="height:' + h + 'px">'; } },
+  '繞繞桑': { c: '#C98B83', mk: function (h) { return '<img src="' + LOGO_R + '" alt="繞繞桑" style="height:' + (h + 2) + 'px">'; } },
+  '共同': { c: '#B5AE9F', mk: function () { return '<span class="sf" style="font-size:15px;color:#6E6259;letter-spacing:.1em">共同</span>'; } }
+};
+var BRANDS = ['春塵', '繞繞桑', '共同'], CATS = ['進貨', '廣告', '工具', '運費', '其他'];
+var WK = '日一二三四五六';
+var IN_GAS = !!(window.google && google.script && google.script.run);
+var DEMO = (!API_URL && !IN_GAS) || /[?&]demo/.test(location.search);
+var state = { ym: null, data: null, filter: null, busy: false };
+
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function fmt(n) { return Math.round(Number(n) || 0).toLocaleString('en-US'); }
+function ymOf(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2); }
+function toast(msg) { var t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove('on'); }, 2200); }
+
+/* ===== 和 Apps Script 溝通（GitHub 網頁用 fetch；Google 網址版用 google.script.run） ===== */
+function call(m, p) {
+  if (DEMO) return demo(m, p);
+  if (window.google && google.script && google.script.run) {
+    return new Promise(function (res, rej) {
+      var r = google.script.run.withSuccessHandler(res).withFailureHandler(function (e) { rej(new Error(e && e.message || e)); });
+      m === 'login' ? r.login(p[0]) : r.api(p[0], p[1], p[2]);
+    });
+  }
+  return fetch(API_URL, { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ m: m, p: p }) })
+    .then(function (r) { if (!r.ok) throw new Error('連線失敗（' + r.status + '）'); return r.json(); })
+    .then(function (j) { if (!j.ok) throw new Error(j.e); return j.v; });
+}
+function api(fn, args) {
+  return call('api', [localStorage.getItem('ledgerAuth'), fn, args || []]).catch(function (e) {
+    if (/AUTH_REQUIRED/.test(e.message)) { localStorage.removeItem('ledgerAuth'); showLogin(); throw new Error('請重新輸入密碼'); }
+    throw e;
+  });
+}
+
+/* ===== 登入 ===== */
+function showLogin() { $('app').hidden = true; $('login').hidden = false; setTimeout(function () { $('pin').focus(); }, 50); }
+function doLogin() {
+  var v = $('pin').value.trim();
+  if (!v) { $('lerr').textContent = '請輸入密碼'; return; }
+  $('lbtn').disabled = true; $('lerr').textContent = '';
+  call('login', [v]).then(function (tok) {
+    localStorage.setItem('ledgerAuth', tok); $('pin').value = ''; boot();
+  }).catch(function (e) { $('lerr').textContent = e.message; }).then(function () { $('lbtn').disabled = false; });
+}
+$('lbtn').onclick = doLogin;
+$('pin').addEventListener('keydown', function (e) { if (e.key === 'Enter') doLogin(); });
+$('pin').addEventListener('input', function () { $('lerr').textContent = ''; });
+
+/* ===== 主畫面 ===== */
+function boot() {
+  $('login').hidden = true; $('app').hidden = false;
+  load(state.ym || ymOf(new Date()));
+}
+function load(ym) {
+  state.ym = ym; skeleton();
+  return api('getMonth', [ym]).then(function (d) { state.data = d; render(); })
+    .catch(function (e) { toast(e.message); });
+}
+function skeleton() {
+  $('ym').textContent = state.ym.replace('-', '.');
+  $('tot').classList.add('skel'); $('tot').textContent = '00,000';
+}
+function sums(rows) {
+  var b = { '春塵': 0, '繞繞桑': 0, '共同': 0 }, c = { '進貨': 0, '廣告': 0, '工具': 0, '運費': 0, '其他': 0 }, fee = 0;
+  rows.forEach(function (r) { b[r.brand] = (b[r.brand] || 0) + Number(r.total); c[r.cat] = (c[r.cat] || 0) + Number(r.twd); fee += Number(r.fee) || 0; });
+  return { b: b, c: c, fee: fee, t: b['春塵'] + b['繞繞桑'] + b['共同'] };
+}
+function render() {
+  var d = state.data, s = sums(d.rows);
+  $('tot').classList.remove('skel'); $('tot').textContent = fmt(s.t);
+  var ms = d.months.slice(), cur = ymOf(new Date());
+  if (ms.indexOf(cur) < 0) ms.push(cur);
+  ms.sort();
+  var i = ms.indexOf(state.ym);
+  $('prev').disabled = i <= 0; $('next').disabled = i < 0 || i >= ms.length - 1;
+  $('prev').onclick = function () { if (i > 0) { state.filter = null; load(ms[i - 1]); } };
+  $('next').onclick = function () { if (i < ms.length - 1) { state.filter = null; load(ms[i + 1]); } };
+  $('bar').innerHTML = BRANDS.map(function (b) { return s.b[b] ? '<div style="flex:' + s.b[b] + ';background:' + BR[b].c + '"></div>' : ''; }).join('') || '<div style="flex:1;background:var(--line)"></div>';
+  var bx = $('brands');
+  bx.className = 'brands' + (state.filter ? ' f' : '');
+  bx.innerHTML = BRANDS.map(function (b) {
+    var pc = s.t ? Math.round(s.b[b] / s.t * 100) : 0;
+    return '<button class="brow' + (state.filter === b ? ' sel' : '') + '" data-b="' + b + '"><span class="mk">' + BR[b].mk(24) + '</span>' +
+      '<span class="dot" style="background:' + BR[b].c + '"></span><span class="pc tn">' + pc + '%</span><span class="am tn">' + fmt(s.b[b]) + '</span></button>';
+  }).join('');
+  bx.querySelectorAll('.brow').forEach(function (el) {
+    el.onclick = function () { state.filter = state.filter === el.dataset.b ? null : el.dataset.b; render(); };
+  });
+  var cl = [['進貨', s.c['進貨']], ['廣告', s.c['廣告']], ['工具', s.c['工具']], ['手續費', s.fee]];
+  if (s.c['運費'] || s.c['其他']) cl[2] = ['工具・其他', s.c['工具'] + s.c['運費'] + s.c['其他']];
+  $('cats').innerHTML = cl.map(function (c) { return '<div><span>' + c[0] + '</span><b class="tn">' + fmt(c[1]) + '</b></div>'; }).join('');
+  syncLabel();
+  renderList();
+}
+function renderList() {
+  var rows = state.data.rows.filter(function (r) { return !state.filter || r.brand === state.filter; });
+  var f = $('filt');
+  if (state.filter) { f.hidden = false; f.innerHTML = '<span class="dot" style="background:' + BR[state.filter].c + '"></span>只看' + esc(state.filter) + '　✕'; f.onclick = function () { state.filter = null; render(); }; }
+  else f.hidden = true;
+  if (!rows.length) { $('list').innerHTML = '<div class="empty">這個月還沒有記錄</div>'; }
+  else {
+    var last = '', h = '';
+    rows.forEach(function (r, k) {
+      var dt = new Date(r.date + 'T00:00:00'), same = r.date === last; last = r.date;
+      var sub = esc(r.cat) + (r.cur && r.cur !== 'TWD' ? '・' + r.cur + ' ' + Number(r.amt).toLocaleString('en-US', { maximumFractionDigits: 2 }) : '') + (r.src === '手動' ? '・手動' : '');
+      h += '<button class="tx" data-k="' + k + '"><div class="d">' + (same ? '' : '<b class="tn">' + dt.getDate() + '</b><span>週' + WK[dt.getDay()] + '</span>') + '</div>' +
+        '<div class="m"><b>' + esc(r.name) + '</b><span class="tn">' + sub + '</span></div>' +
+        '<div class="r"><b class="tn">' + fmt(r.total) + '</b><span><span class="dot" style="background:' + (BR[r.brand] || BR['共同']).c + '"></span>' + esc(r.brand) + '</span></div></button>';
+    });
+    $('list').innerHTML = h;
+    $('list').querySelectorAll('.tx').forEach(function (el) { el.onclick = function () { openRow(rows[+el.dataset.k]); }; });
+  }
+  $('foot').innerHTML = DEMO ? '示範資料（尚未連上 Google）' : (state.data.sheetUrl ? '<a href="' + esc(state.data.sheetUrl) + '" target="_blank" rel="noopener">在試算表查看與修改規則</a>' : '');
+}
+function syncLabel() {
+  var at = state.data && state.data.syncedAt;
+  if (!at) { $('synct').textContent = '同步'; return; }
+  var m = Math.round((Date.now() - at) / 60000);
+  $('synct').textContent = m < 1 ? '剛剛更新' : m < 60 ? m + ' 分鐘前更新' : Math.round(m / 60) + ' 小時前更新';
+}
+$('sync').onclick = function () {
+  if (state.busy) return; state.busy = true; $('sync').classList.add('on'); $('synct').textContent = '同步中';
+  api('syncNow').then(function (n) { toast(n ? '新增 ' + n + ' 筆' : '沒有新的刷卡記錄'); return load(state.ym); })
+    .catch(function (e) { toast(e.message); }).then(function () { state.busy = false; $('sync').classList.remove('on'); syncLabel(); });
+};
+
+/* ===== 下方選單 ===== */
+function openSheet(html) { $('bs').innerHTML = '<div class="grab"></div>' + html; $('scrim').classList.add('on'); $('bs').classList.add('on'); }
+function closeSheet() { $('scrim').classList.remove('on'); $('bs').classList.remove('on'); }
+$('scrim').onclick = closeSheet;
+function seg(name, list, val) {
+  return '<div class="seg" data-n="' + name + '">' + list.map(function (v) {
+    return '<button data-v="' + esc(v) + '" class="' + (v === val ? 'on' : '') + '">' + (BR[v] && name === 'brand' ? '<span class="dot" style="background:' + BR[v].c + '"></span>' : '') + esc(v) + '</button>';
+  }).join('') + '</div>';
+}
+function bindSeg(onPick) {
+  $('bs').querySelectorAll('.seg').forEach(function (g) {
+    g.querySelectorAll('button').forEach(function (b) {
+      b.onclick = function () {
+        if (b.classList.contains('on')) return;
+        g.querySelectorAll('button').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on');
+        onPick && onPick(g.dataset.n, b.dataset.v, b);
+      };
+    });
+  });
+}
+function openRow(r) {
+  var fx = r.cur && r.cur !== 'TWD';
+  openSheet('<h3>' + esc(r.name) + '</h3>' +
+    '<div class="meta tn">' + esc(r.date.replace(/-/g, '.')) + '・' + (fx ? esc(r.cur) + ' ' + Number(r.amt).toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' × ' + r.fx + ' ＝ NT$ ' + fmt(r.twd) + (Number(r.fee) ? '<br>海外手續費 NT$ ' + fmt(r.fee) + '・合計 NT$ ' + fmt(r.total) : '') : 'NT$ ' + fmt(r.total)) +
+    (r.note ? '<br>' + esc(r.note) : '') + '</div>' +
+    '<div class="fl">品牌</div>' + seg('brand', BRANDS, r.brand) +
+    '<div class="fl">分類</div>' + seg('cat', CATS, r.cat) +
+    (r.src === '手動' ? '<button class="del" id="delr">刪除這筆</button>' : ''));
+  bindSeg(function (field, v) {
+    var old = r[field]; r[field] = v; render();
+    api('setField', [r.id, field, v]).then(function () { toast('已改成「' + v + '」'); })
+      .catch(function (e) { r[field] = old; render(); toast(e.message); });
+  });
+  if ($('delr')) $('delr').onclick = function () {
+    if (!confirm('確定刪除這筆手動記錄？')) return;
+    api('deleteManual', [r.id]).then(function () { closeSheet(); toast('已刪除'); load(state.ym); }).catch(function (e) { toast(e.message); });
+  };
+}
+$('add').onclick = function () {
+  var t = new Date(), today = t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2);
+  var f = { brand: state.filter || '春塵', cat: '進貨' };
+  openSheet('<h3>手動新增</h3><div class="meta">現金、轉帳、LINE 叫貨等沒有刷卡通知的支出</div>' +
+    '<div class="fl">項目</div><input class="fld" id="fn" maxlength="60" placeholder="例如：毛線批發、宅配運費" data-share-edit="name">' +
+    '<div class="row2"><div><div class="fl">金額（台幣）</div><input class="fld tn" id="fa" inputmode="numeric" placeholder="0"></div>' +
+    '<div><div class="fl">日期</div><input class="fld tn" id="fd" type="date" value="' + today + '"></div></div>' +
+    '<div class="fl">品牌</div>' + seg('brand', BRANDS, f.brand) +
+    '<div class="fl">分類</div>' + seg('cat', CATS, f.cat) +
+    '<div class="fl">備註（可不填）</div><input class="fld" id="fo" maxlength="200">' +
+    '<div class="err" id="ferr"></div><button class="btn" id="fsave" style="margin-top:12px">記下這筆</button>');
+  bindSeg(function (n, v) { f[n] = v; });
+  ['fn', 'fa'].forEach(function (id) { $(id).addEventListener('input', function () { $('ferr').textContent = ''; }); });
+  $('fsave').onclick = function () {
+    var o = { name: $('fn').value.trim(), amount: Number(String($('fa').value).replace(/[,\s]/g, '')), date: $('fd').value, brand: f.brand, cat: f.cat, note: $('fo').value.trim() };
+    if (!o.name) { $('ferr').textContent = '請輸入項目'; return; }
+    if (!(o.amount > 0)) { $('ferr').textContent = '請輸入金額'; return; }
+    if (!o.date) { $('ferr').textContent = '請選日期'; return; }
+    $('fsave').disabled = true;
+    api('addManual', [o]).then(function () { closeSheet(); toast('已記下'); load(o.date.slice(0, 7)); })
+      .catch(function (e) { $('ferr').textContent = e.message; }).then(function () { $('fsave').disabled = false; });
+  };
+  setTimeout(function () { $('fn').focus(); }, 300);
+};
+
+/* ===== 示範資料（還沒連上 Google 時） ===== */
+var DEMO_ROWS = [
+  ['2026-12-19', 'Claude', '共同', '工具', 'TWD', 2448, 1, 2448, 0],
+  ['2026-12-18', 'FB 廣告', '春塵', '廣告', 'TWD', 1500, 1, 1500, 0],
+  ['2026-12-18', 'FB 廣告', '春塵', '廣告', 'TWD', 1500, 1, 1500, 0],
+  ['2026-12-18', '1688', '繞繞桑', '進貨', 'JPY', 1120, 0.2103, 236, 4],
+  ['2026-12-18', '1688', '繞繞桑', '進貨', 'JPY', 1538, 0.2103, 323, 5],
+  ['2026-12-18', '1688', '繞繞桑', '進貨', 'JPY', 2879, 0.2103, 605, 9],
+  ['2026-12-17', '1688', '繞繞桑', '進貨', 'JPY', 351, 0.2101, 74, 1],
+  ['2026-12-17', '1688', '繞繞桑', '進貨', 'JPY', 679, 0.2101, 143, 2],
+  ['2026-12-17', '1688', '繞繞桑', '進貨', 'USD', 12.58, 32.41, 408, 6],
+  ['2026-12-17', '1688', '繞繞桑', '進貨', 'USD', 5.00, 32.41, 162, 2],
+  ['2026-12-17', '1688', '繞繞桑', '進貨', 'USD', 9.16, 32.41, 297, 4],
+  ['2026-12-17', '1688', '繞繞桑', '進貨', 'USD', 5.54, 32.41, 180, 3],
+  ['2026-12-17', 'FB 廣告', '春塵', '廣告', 'TWD', 1500, 1, 1500, 0],
+  ['2026-12-15', 'FB 廣告', '春塵', '廣告', 'TWD', 1500, 1, 1500, 0]
+].map(function (a, i) { return { date: a[0], name: a[1], brand: a[2], cat: a[3], cur: a[4], amt: a[5], fx: a[6], twd: a[7], fee: a[8], total: a[7] + a[8], src: '刷卡通知', id: 'D' + i, note: a[4] === 'TWD' ? '' : '匯率為估算，實際以帳單為準' }; });
+function demo(m, p) {
+  return new Promise(function (res, rej) {
+    setTimeout(function () {
+      if (m === 'login') return res('demo');
+      var fn = p[1], a = p[2] || [];
+      if (fn === 'getMonth') return res({ ym: a[0], rows: DEMO_ROWS.filter(function (r) { return r.date.slice(0, 7) === a[0]; }), months: ['2026-12'], syncedAt: Date.now() - 12 * 60000, sheetUrl: '' });
+      if (fn === 'setField') { DEMO_ROWS.forEach(function (r) { if (r.id === a[0]) r[a[1]] = a[2]; }); return res(true); }
+      if (fn === 'addManual') { var o = a[0]; DEMO_ROWS.unshift({ date: o.date, name: o.name, brand: o.brand, cat: o.cat, cur: 'TWD', amt: o.amount, fx: 1, twd: o.amount, fee: 0, total: o.amount, src: '手動', id: 'M' + Date.now(), note: o.note }); DEMO_ROWS.sort(function (x, y) { return x.date < y.date ? 1 : -1; }); return res(true); }
+      if (fn === 'deleteManual') { DEMO_ROWS = DEMO_ROWS.filter(function (r) { return r.id !== a[0]; }); return res(true); }
+      if (fn === 'syncNow') return res(0);
+      rej(new Error('?'));
+    }, 350);
+  });
+}
+
+/* ===== 開始 ===== */
+document.querySelectorAll('.logoS').forEach(function (i) { i.src = LOGO_S; });
+document.querySelectorAll('.logoR').forEach(function (i) { i.src = LOGO_R; });
+if (localStorage.getItem('ledgerAuth') || DEMO) boot(); else showLogin();
+setInterval(syncLabel, 60000);
+</script>
+</body>
+</html>
